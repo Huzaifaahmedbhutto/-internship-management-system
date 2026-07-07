@@ -53,21 +53,34 @@ const Login = () => {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-primary-50 to-white flex items-center justify-center px-4">
-      <div className="w-full max-w-md">
+    <div className="min-h-screen relative overflow-hidden bg-ink-900 flex items-center justify-center px-4">
+      {/* Ambient background blobs */}
+      <div className="blob w-96 h-96 bg-primary-500 -top-20 -left-20" />
+      <div
+        className="blob w-96 h-96 bg-signal-400 -bottom-32 -right-10"
+        style={{ animationDelay: "3s" }}
+      />
+
+      <div className="w-full max-w-md relative animate-fade-in-up">
         <div className="text-center mb-8">
-          <div className="inline-flex items-center justify-center h-12 w-12 rounded-xl bg-primary-600 text-white font-bold text-xl mb-4">
+          <div className="inline-flex items-center justify-center h-14 w-14 rounded-2xl bg-gradient-to-br from-primary-500 to-primary-700 text-white font-display font-bold text-2xl mb-5 shadow-lg shadow-primary-900/40">
             IM
           </div>
-          <h1 className="text-2xl font-bold text-gray-900">Welcome back</h1>
-          <p className="text-gray-500 text-sm mt-1">
+          <h1 className="text-2xl font-display font-bold text-white">
+            Welcome back
+          </h1>
+          <p className="text-slate-400 text-sm mt-1.5">
             Sign in to manage your internship records
           </p>
         </div>
 
-        <form onSubmit={handleSubmit} className="card p-8 space-y-5" noValidate>
+        <form
+          onSubmit={handleSubmit}
+          className="card p-8 space-y-5"
+          noValidate
+        >
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">
+            <label className="block text-sm font-medium text-gray-700 mb-1.5">
               Email address
             </label>
             <input
@@ -79,12 +92,14 @@ const Login = () => {
               className={`input-field ${errors.email ? "input-error" : ""}`}
             />
             {errors.email && (
-              <p className="text-red-500 text-xs mt-1">{errors.email}</p>
+              <p className="text-red-500 text-xs mt-1.5 animate-fade-in">
+                {errors.email}
+              </p>
             )}
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">
+            <label className="block text-sm font-medium text-gray-700 mb-1.5">
               Password
             </label>
             <div className="relative">
@@ -101,24 +116,40 @@ const Login = () => {
               <button
                 type="button"
                 onClick={() => setShowPassword((s) => !s)}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-primary-600 font-medium"
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-primary-600 font-medium hover:text-primary-800 transition-colors"
               >
                 {showPassword ? "Hide" : "Show"}
               </button>
             </div>
             {errors.password && (
-              <p className="text-red-500 text-xs mt-1">{errors.password}</p>
+              <p className="text-red-500 text-xs mt-1.5 animate-fade-in">
+                {errors.password}
+              </p>
             )}
           </div>
 
-          <button type="submit" disabled={loading} className="btn-primary w-full">
-            {loading ? "Signing in..." : "Sign In"}
+          <button
+            type="submit"
+            disabled={loading}
+            className="btn-primary w-full flex items-center justify-center gap-2"
+          >
+            {loading ? (
+              <>
+                <span className="h-4 w-4 border-2 border-white/40 border-t-white rounded-full animate-spin" />
+                Signing in...
+              </>
+            ) : (
+              "Sign In"
+            )}
           </button>
         </form>
 
-        <p className="text-center text-sm text-gray-500 mt-6">
+        <p className="text-center text-sm text-slate-400 mt-6">
           Don't have an account?{" "}
-          <Link to="/register" className="text-primary-600 font-medium hover:underline">
+          <Link
+            to="/register"
+            className="text-signal-400 font-medium hover:text-signal-300 transition-colors"
+          >
             Create one
           </Link>
         </p>

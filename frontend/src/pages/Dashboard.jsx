@@ -8,10 +8,18 @@ import ConfirmDialog from "../components/ConfirmDialog";
 
 const STATUS_OPTIONS = ["All", "Applied", "Ongoing", "Completed", "Rejected"];
 
+const STAT_CONFIG = [
+  { key: "Applied", label: "Applied", color: "bg-primary-500", text: "text-primary-700", bg: "bg-primary-50" },
+  { key: "Ongoing", label: "Ongoing", color: "bg-signal-500", text: "text-signal-700", bg: "bg-signal-50" },
+  { key: "Completed", label: "Completed", color: "bg-emerald-500", text: "text-emerald-700", bg: "bg-emerald-50" },
+  { key: "Rejected", label: "Rejected", color: "bg-red-500", text: "text-red-600", bg: "bg-red-50" },
+];
+
 const Dashboard = () => {
   const { user, logout } = useAuth();
 
   const [internships, setInternships] = useState([]);
+  const [stats, setStats] = useState({ Applied: 0, Ongoing: 0, Completed: 0, Rejected: 0 });
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
@@ -29,7 +37,6 @@ const Dashboard = () => {
   const [deleteTarget, setDeleteTarget] = useState(null);
   const [deleting, setDeleting] = useState(false);
 
-  // Debounce search input
   useEffect(() => {
     const timer = setTimeout(() => setDebouncedSearch(search), 400);
     return () => clearTimeout(timer);
@@ -38,6 +45,15 @@ const Dashboard = () => {
   useEffect(() => {
     setPage(1);
   }, [debouncedSearch, status]);
+
+  const fetchStats = useCallback(async () => {
+    try {
+      const res = await api.get("/internships/stats");
+      setStats(res.data.data);
+    } catch (err) {
+      // Non-critical - fail silently, stats are supplementary
+    }
+  }, []);
 
   const fetchInternships = useCallback(async () => {
     setLoading(true);
@@ -62,6 +78,10 @@ const Dashboard = () => {
     fetchInternships();
   }, [fetchInternships]);
 
+  useEffect(() => {
+    fetchStats();
+  }, [fetchStats]);
+
   const openAddModal = () => {
     setEditingRecord(null);
     setModalOpen(true);
@@ -70,6 +90,11 @@ const Dashboard = () => {
   const openEditModal = (record) => {
     setEditingRecord(record);
     setModalOpen(true);
+  };
+
+  const refreshAll = () => {
+    fetchInternships();
+    fetchStats();
   };
 
   const handleSave = async (payload) => {
@@ -83,7 +108,7 @@ const Dashboard = () => {
         toast.success("Record added successfully");
       }
       setModalOpen(false);
-      fetchInternships();
+      refreshAll();
     } catch (err) {
       const message = err.response?.data?.message || "Something went wrong";
       const fieldErrors = err.response?.data?.errors;
@@ -107,7 +132,7 @@ const Dashboard = () => {
       if (internships.length === 1 && page > 1) {
         setPage((p) => p - 1);
       } else {
-        fetchInternships();
+        refreshAll();
       }
     } catch (err) {
       toast.error(err.response?.data?.message || "Failed to delete record");
@@ -116,23 +141,28 @@ const Dashboard = () => {
     }
   };
 
+  const totalStats = Object.values(stats).reduce((a, b) => a + b, 0) || 1;
+
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen bg-[#f4f5fb]">
       {/* Top navbar */}
-      <header className="bg-white border-b sticky top-0 z-10">
+      <header className="bg-ink-900 sticky top-0 z-10 shadow-lg shadow-black/5">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 py-4 flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <div className="h-9 w-9 rounded-lg bg-primary-600 text-white font-bold flex items-center justify-center">
+            <div className="h-9 w-9 rounded-xl bg-gradient-to-br from-primary-500 to-primary-700 text-white font-display font-bold flex items-center justify-center shadow-md shadow-primary-900/40">
               IM
             </div>
             <div>
-              <h1 className="font-semibold text-gray-900 leading-tight">
+              <h1 className="font-display font-semibold text-white leading-tight">
                 Internship Management
               </h1>
               <p className="text-xs text-gray-400">Welcome, {user?.name}</p>
             </div>
           </div>
-          <button onClick={logout} className="btn-secondary text-sm">
+          <button
+            onClick={logout}
+            className="text-sm text-gray-300 hover:text-white border border-white/15 hover:border-white/30 px-4 py-2 rounded-lg transition-all"
+          >
             Logout
           </button>
         </div>
@@ -140,9 +170,9 @@ const Dashboard = () => {
 
       <main className="max-w-6xl mx-auto px-4 sm:px-6 py-8">
         {/* Header actions */}
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6 animate-fade-in-up">
           <div>
-            <h2 className="text-xl font-bold text-gray-900">
+            <h2 className="font-display text-xl font-bold text-gray-900">
               Internship Records
             </h2>
             <p className="text-sm text-gray-500">
@@ -154,8 +184,38 @@ const Dashboard = () => {
           </button>
         </div>
 
+        {/* Stat cards - signature pipeline summary */}
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-6">
+          {STAT_CONFIG.map((s, i) => (
+            <div
+              key={s.key}
+              className={`card card-hover p-4 animate-fade-in-up`}
+              style={{ animationDelay: `${i * 60}ms` }}
+            >
+              <div className="flex items-center justify-between mb-2">
+                <span className={`h-2 w-2 rounded-full ${s.color}`} />
+                <span className="text-xs text-gray-400 font-medium">
+                  {totalStats > 1 ? Math.round((stats[s.key] / totalStats) * 100) : 0}%
+                </span>
+              </div>
+              <p className="font-display text-2xl font-bold text-gray-900">
+                {stats[s.key] || 0}
+              </p>
+              <p className="text-xs text-gray-500 mt-0.5">{s.label}</p>
+              <div className="mt-2 h-1 w-full bg-gray-100 rounded-full overflow-hidden">
+                <div
+                  className={`h-full ${s.color} rounded-full transition-all duration-700 ease-out`}
+                  style={{
+                    width: `${totalStats > 1 ? (stats[s.key] / totalStats) * 100 : 0}%`,
+                  }}
+                />
+              </div>
+            </div>
+          ))}
+        </div>
+
         {/* Search + Filter */}
-        <div className="card p-4 mb-6 flex flex-col sm:flex-row gap-3">
+        <div className="card p-4 mb-6 flex flex-col sm:flex-row gap-3 animate-fade-in-up">
           <div className="relative flex-1">
             <input
               type="text"
@@ -192,7 +252,7 @@ const Dashboard = () => {
         </div>
 
         {/* Table */}
-        <div className="card overflow-hidden">
+        <div className="card overflow-hidden animate-fade-in-up">
           {loading ? (
             <div className="p-12 flex justify-center">
               <div className="animate-spin h-8 w-8 border-4 border-primary-500 border-t-transparent rounded-full" />
@@ -210,7 +270,7 @@ const Dashboard = () => {
             <div className="overflow-x-auto">
               <table className="w-full text-sm">
                 <thead>
-                  <tr className="bg-gray-50 text-left text-gray-500 text-xs uppercase tracking-wide">
+                  <tr className="bg-gray-50/80 text-left text-gray-500 text-xs uppercase tracking-wide">
                     <th className="px-4 py-3 font-medium">Student</th>
                     <th className="px-4 py-3 font-medium">Company</th>
                     <th className="px-4 py-3 font-medium">Role</th>
@@ -220,8 +280,12 @@ const Dashboard = () => {
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-gray-100">
-                  {internships.map((item) => (
-                    <tr key={item._id} className="hover:bg-gray-50 transition">
+                  {internships.map((item, i) => (
+                    <tr
+                      key={item._id}
+                      className="hover:bg-primary-50/40 transition-colors duration-150 animate-fade-in-up"
+                      style={{ animationDelay: `${i * 40}ms` }}
+                    >
                       <td className="px-4 py-3 font-medium text-gray-900">
                         {item.studentName}
                       </td>
@@ -233,16 +297,16 @@ const Dashboard = () => {
                       <td className="px-4 py-3 text-gray-600">
                         {new Date(item.startDate).toLocaleDateString()}
                       </td>
-                      <td className="px-4 py-3 text-right space-x-2 whitespace-nowrap">
+                      <td className="px-4 py-3 text-right space-x-3 whitespace-nowrap">
                         <button
                           onClick={() => openEditModal(item)}
-                          className="text-primary-600 hover:underline font-medium"
+                          className="text-primary-600 hover:text-primary-800 hover:underline font-medium transition-colors"
                         >
                           Edit
                         </button>
                         <button
                           onClick={() => setDeleteTarget(item)}
-                          className="text-red-500 hover:underline font-medium"
+                          className="text-red-500 hover:text-red-700 hover:underline font-medium transition-colors"
                         >
                           Delete
                         </button>
@@ -257,7 +321,7 @@ const Dashboard = () => {
 
         {/* Pagination */}
         {!loading && internships.length > 0 && (
-          <div className="flex items-center justify-between mt-4">
+          <div className="flex items-center justify-between mt-4 animate-fade-in-up">
             <p className="text-sm text-gray-500">
               Page {pagination.page || page} of {pagination.totalPages}
             </p>

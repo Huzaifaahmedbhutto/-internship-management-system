@@ -68,100 +68,84 @@ const Register = () => {
     }
   };
 
+  const fields = [
+    { name: "name", label: "Full name", type: "text", placeholder: "Huzaifa Ahmed" },
+    { name: "email", label: "Email address", type: "email", placeholder: "you@example.com" },
+    { name: "password", label: "Password", type: "password", placeholder: "At least 6 characters" },
+    { name: "confirmPassword", label: "Confirm password", type: "password", placeholder: "Re-enter your password" },
+  ];
+
   return (
-    <div className="min-h-screen bg-gradient-to-br from-primary-50 to-white flex items-center justify-center px-4 py-10">
-      <div className="w-full max-w-md">
+    <div className="min-h-screen relative overflow-hidden bg-ink-900 flex items-center justify-center px-4 py-10">
+      <div className="blob w-96 h-96 bg-signal-400 -top-24 -right-16" />
+      <div
+        className="blob w-96 h-96 bg-primary-500 -bottom-28 -left-16"
+        style={{ animationDelay: "2s" }}
+      />
+
+      <div className="w-full max-w-md relative animate-fade-in-up">
         <div className="text-center mb-8">
-          <div className="inline-flex items-center justify-center h-12 w-12 rounded-xl bg-primary-600 text-white font-bold text-xl mb-4">
+          <div className="inline-flex items-center justify-center h-14 w-14 rounded-2xl bg-gradient-to-br from-primary-500 to-primary-700 text-white font-display font-bold text-2xl mb-5 shadow-lg shadow-primary-900/40">
             IM
           </div>
-          <h1 className="text-2xl font-bold text-gray-900">Create your account</h1>
-          <p className="text-gray-500 text-sm mt-1">
+          <h1 className="text-2xl font-display font-bold text-white">
+            Create your account
+          </h1>
+          <p className="text-slate-400 text-sm mt-1.5">
             Start managing internship records efficiently
           </p>
         </div>
 
         <form onSubmit={handleSubmit} className="card p-8 space-y-5" noValidate>
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">
-              Full name
-            </label>
-            <input
-              type="text"
-              name="name"
-              value={form.name}
-              onChange={handleChange}
-              placeholder="Huzaifa Ahmed"
-              className={`input-field ${errors.name ? "input-error" : ""}`}
-            />
-            {errors.name && (
-              <p className="text-red-500 text-xs mt-1">{errors.name}</p>
-            )}
-          </div>
+          {fields.map((field, i) => (
+            <div
+              key={field.name}
+              className="animate-fade-in-up"
+              style={{ animationDelay: `${i * 60}ms` }}
+            >
+              <label className="block text-sm font-medium text-gray-700 mb-1.5">
+                {field.label}
+              </label>
+              <input
+                type={field.type}
+                name={field.name}
+                value={form[field.name]}
+                onChange={handleChange}
+                placeholder={field.placeholder}
+                className={`input-field ${
+                  errors[field.name] ? "input-error" : ""
+                }`}
+              />
+              {errors[field.name] && (
+                <p className="text-red-500 text-xs mt-1.5 animate-fade-in">
+                  {errors[field.name]}
+                </p>
+              )}
+            </div>
+          ))}
 
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">
-              Email address
-            </label>
-            <input
-              type="email"
-              name="email"
-              value={form.email}
-              onChange={handleChange}
-              placeholder="you@example.com"
-              className={`input-field ${errors.email ? "input-error" : ""}`}
-            />
-            {errors.email && (
-              <p className="text-red-500 text-xs mt-1">{errors.email}</p>
+          <button
+            type="submit"
+            disabled={loading}
+            className="btn-primary w-full flex items-center justify-center gap-2"
+          >
+            {loading ? (
+              <>
+                <span className="h-4 w-4 border-2 border-white/40 border-t-white rounded-full animate-spin" />
+                Creating account...
+              </>
+            ) : (
+              "Create Account"
             )}
-          </div>
-
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">
-              Password
-            </label>
-            <input
-              type="password"
-              name="password"
-              value={form.password}
-              onChange={handleChange}
-              placeholder="At least 6 characters"
-              className={`input-field ${errors.password ? "input-error" : ""}`}
-            />
-            {errors.password && (
-              <p className="text-red-500 text-xs mt-1">{errors.password}</p>
-            )}
-          </div>
-
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">
-              Confirm password
-            </label>
-            <input
-              type="password"
-              name="confirmPassword"
-              value={form.confirmPassword}
-              onChange={handleChange}
-              placeholder="Re-enter your password"
-              className={`input-field ${
-                errors.confirmPassword ? "input-error" : ""
-              }`}
-            />
-            {errors.confirmPassword && (
-              <p className="text-red-500 text-xs mt-1">
-                {errors.confirmPassword}
-              </p>
-            )}
-          </div>
-
-          <button type="submit" disabled={loading} className="btn-primary w-full">
-            {loading ? "Creating account..." : "Create Account"}
           </button>
         </form>
 
-        <p className="text-center text-sm text-gray-500 mt-6">
+        <p className="text-center text-sm text-slate-400 mt-6">
           Already have an account?{" "}
-          <Link to="/login" className="text-primary-600 font-medium hover:underline">
+          <Link
+            to="/login"
+            className="text-signal-400 font-medium hover:text-signal-300 transition-colors"
+          >
             Sign in
           </Link>
         </p>
